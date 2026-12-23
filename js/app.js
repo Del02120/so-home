@@ -211,7 +211,7 @@ async function chargerSemaine(user) {
         )
     );
 
-    afficherTexteProgramme(semaine, conteneur, user);
+    await afficherTexteProgramme(semaine, conteneur, user);
 }
 
 async function afficherTexteProgramme(
