@@ -1,0 +1,454 @@
+/* =========================
+   PALETTE S O ' H O M E
+========================= */
+
+:root {
+    --ivoire: #FAF5EF;
+    --beige: #EADFD3;
+    --beige-rose: #E4CEC3;
+    --taupe: #65564A;
+
+    --enfants: #F0CCD5;
+    --parents: #DCC9EB;
+    --cuisine: #F5DFA1;
+    --buanderie: #C5DBEF;
+    --etage: #E8DED0;
+    --historique: #D3E3CE;
+
+    --papier: #FFFCF9;
+    --bordure: #E4D9CF;
+    --ombre: 0 4px 16px rgba(101, 86, 74, 0.07);
+}
+
+
+/* =========================
+   BASE GÉNÉRALE
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    background: var(--ivoire);
+    color: var(--taupe);
+    font-family: -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+    outline: 2px solid #9F7D6E;
+    outline-offset: 3px;
+}
+
+
+/* =========================
+   CONNEXION
+========================= */
+
+#login-screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 36px;
+    background: var(--papier);
+    border: 1px solid var(--bordure);
+    border-radius: 24px;
+    box-shadow: var(--ombre);
+}
+
+.login-logo {
+    display: grid;
+    place-items: center;
+    margin: 0 auto 12px;
+    width: 76px;
+    height: 76px;
+    background: var(--beige-rose);
+    border-radius: 24px;
+    font-size: 52px;
+    line-height: 1;
+}
+
+.login-card h1 {
+    text-align: center;
+    font-family: "Snell Roundhand",
+                 "Apple Chancery", Georgia, serif;
+    font-size: 42px;
+    font-weight: normal;
+    margin: 0;
+}
+
+.login-card > p {
+    text-align: center;
+    margin: 4px 0 28px;
+}
+
+#login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#login-form label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#login-form input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: var(--ivoire);
+    color: var(--taupe);
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+#login-form button {
+    background: var(--beige-rose);
+    color: var(--taupe);
+    border: none;
+    border-radius: 12px;
+    padding: 13px;
+    font-weight: 600;
+}
+
+#login-message {
+    margin: 4px 0 0;
+    font-size: 13px;
+    text-align: center;
+}
+
+
+/* =========================
+   EN-TÊTE APPLICATION
+========================= */
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 20px max(24px, calc((100% - 1200px) / 2));
+
+    background: var(--beige-rose);
+    border-bottom: 1px solid var(--bordure);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
+    background: var(--ivoire);
+    font-size: 38px;
+    line-height: 1;
+}
+
+.brand h1 {
+    margin: 0;
+    font-family: "Snell Roundhand",
+                 "Apple Chancery", Georgia, serif;
+    font-size: 36px;
+    line-height: 1.2;
+    font-weight: normal;
+}
+
+.brand p {
+    margin: 0;
+    font-size: 12px;
+}
+
+.logout-button {
+    padding: 8px 14px;
+    background: transparent;
+    color: var(--taupe);
+    border: 1px solid #BCA69A;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+
+/* =========================
+   ORGANISATION DES RUBRIQUES
+========================= */
+
+.app-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 26px 24px;
+}
+
+.section {
+    background: var(--papier);
+    border: 1px solid var(--bordure);
+    border-radius: 18px;
+    box-shadow: var(--ombre);
+    overflow: hidden;
+    min-width: 0;
+}
+
+.section-week,
+.section-history {
+    grid-column: 1 / -1;
+}
+
+.section summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 17px 20px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.section summary::-webkit-details-marker {
+    display: none;
+}
+
+.section summary::after {
+    content: "+";
+    font-size: 22px;
+    font-weight: normal;
+}
+
+.section[open] summary::after {
+    content: "−";
+}
+
+.section-content {
+    padding: 18px 20px;
+}
+
+.section-week summary {
+    background: var(--beige-rose);
+}
+
+.section-zones summary {
+    background: var(--beige);
+}
+
+.section-windows summary {
+    background: var(--buanderie);
+}
+
+.section-beds summary {
+    background: var(--beige-rose);
+}
+
+.section-upstairs summary {
+    background: var(--etage);
+}
+
+.section-history summary {
+    background: var(--historique);
+}
+
+
+/* =========================
+   CARTES DES ZONES
+========================= */
+
+.zone-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.zone-card {
+    width: 100%;
+    min-height: 95px;
+    padding: 14px;
+    background: var(--beige);
+    color: var(--taupe);
+    border: none;
+    border-radius: 14px;
+    text-align: left;
+}
+
+.zone-card[data-zone="enfants"] {
+    background: var(--enfants);
+}
+
+.zone-card[data-zone="parents"] {
+    background: var(--parents);
+}
+
+.zone-card[data-zone="cuisine"] {
+    background: var(--cuisine);
+}
+
+.zone-card[data-zone="buanderie"] {
+    background: var(--buanderie);
+}
+
+.zone-card[data-zone="second_etage"] {
+    background: var(--etage);
+}
+
+.zone-name {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.zone-info {
+    display: block;
+    font-size: 13px;
+}
+
+.progress-track {
+    height: 6px;
+    margin-top: 12px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.6);
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--taupe);
+    border-radius: 6px;
+}
+
+
+/* =========================
+   ÉLÉMENTS COMMUNS
+========================= */
+
+.secondary-text {
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+.action-button {
+    background: var(--beige-rose);
+    color: var(--taupe);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+#app-message {
+    margin: 0 auto 20px;
+    max-width: 1152px;
+    padding: 0 16px;
+    text-align: center;
+    font-size: 13px;
+}
+
+
+/* =========================
+   IPHONE ET PETITS ÉCRANS
+========================= */
+
+@media (max-width: 760px) {
+
+    .app-header {
+        padding: 14px 16px;
+    }
+
+    .brand {
+        gap: 10px;
+    }
+
+    .brand h1 {
+        font-size: 29px;
+    }
+
+    .brand-icon {
+        width: 46px;
+        height: 46px;
+        font-size: 30px;
+        border-radius: 13px;
+    }
+
+    .brand p {
+        font-size: 11px;
+    }
+
+    .logout-button {
+        font-size: 11px;
+        padding: 6px 9px;
+    }
+
+    .app-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .section {
+        grid-column: auto;
+        border-radius: 14px;
+    }
+
+    .section summary {
+        font-size: 16px;
+        padding: 14px 16px;
+    }
+
+    .section-content {
+        padding: 14px;
+    }
+
+    .zone-grid {
+        gap: 10px;
+    }
+
+    .zone-card {
+        padding: 12px;
+    }
+
+    .login-card {
+        padding: 26px;
+    }
+}
