@@ -1,4 +1,5 @@
 import { supabase } from "./supabase-config.js?v=1";
+import { chargerZones } from "./zones.js?v=1";
 
 
 /* =========================
@@ -254,72 +255,6 @@ async function afficherTexteProgramme(
     );
 }
 
-
-/* =========================
-   AFFICHAGE DES ZONES
-========================= */
-
-async function chargerZones(user) {
-
-    const [zonesResult, tasksResult] = await Promise.all([
-
-        supabase
-            .from("sohome_zones")
-            .select("*")
-            .eq("user_id", user.id)
-            .order("display_order"),
-
-        supabase
-            .from("sohome_tasks")
-            .select("zone_key")
-            .eq("user_id", user.id)
-            .eq("is_archived", false)
-    ]);
-
-    if (zonesResult.error) throw zonesResult.error;
-
-    if (tasksResult.error) throw tasksResult.error;
-
-    const grille = creerElement("div", "zone-grid");
-
-    for (const zone of zonesResult.data) {
-
-        const nombre = tasksResult.data.filter(
-            tache => tache.zone_key === zone.zone_key
-        ).length;
-
-        const carte = creerElement("div", "zone-card");
-
-        carte.dataset.zone = zone.zone_key;
-
-        carte.append(
-            creerElement(
-                "span",
-                "zone-name",
-                zone.name
-            ),
-            creerElement(
-                "span",
-                "zone-info",
-                nombre + (nombre > 1 ? " tâches" : " tâche")
-            )
-        );
-
-        if (zone.is_rotating) {
-
-            grille.append(carte);
-
-        } else {
-
-            document.getElementById("upstairs-content")
-                .replaceChildren(carte);
-
-        }
-    }
-
-    document.getElementById("zones-content")
-        .replaceChildren(grille);
-}
 
 
 /* =========================
