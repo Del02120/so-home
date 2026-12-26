@@ -7,6 +7,10 @@ import {
     formaterDate
 } from "./cycles.js?v=1";
 
+import {
+    chargerTaches,
+    afficherEditionTaches
+} from "./taches.js?v=1";
 
 /* =========================
    OUTILS D'AFFICHAGE
@@ -167,102 +171,115 @@ function afficherGroupe(
     }
 
 
-    /* Chargement de la zone sélectionnée */
+   /* Chargement de la zone sélectionnée */
 
-    async function ouvrirZone(
-        zone,
-        carte,
-        tachesZone,
-        versionZone,
-        message = ""
-    ) {
+async function ouvrirZone(
+    zone,
+    carte,
+    tachesZone,
+    versionZone,
+    message = "",
+    edition = false
+) {
 
-        panneau.dataset.zone = zone.zone_key;
-        panneau.hidden = false;
+    panneau.dataset.zone = zone.zone_key;
+    panneau.hidden = false;
+
+    panneau.replaceChildren(
+        creerElement(
+            "p",
+            "secondary-text",
+            "Chargement de la zone…"
+        )
+    );
+
+    try {
+
+        const [etat, tachesActualisees] =
+            await Promise.all([
+
+                chargerCycle(
+                    user,
+                    zone.zone_key
+                ),
+
+                chargerTaches(
+                    user,
+                    zone.zone_key
+                )
+
+            ]);
+
+        const { cycle, validations } = etat;
+
+        if (versionZone !== version) return;
+
+        actualiserCarte(
+            carte,
+            tachesActualisees,
+            validations
+        );
+
+        afficherCycle(
+            zone,
+            carte,
+            tachesActualisees,
+            cycle,
+            validations,
+            versionZone,
+            message,
+            edition
+        );
+
+    } catch (error) {
+
+        if (versionZone !== version) return;
 
         panneau.replaceChildren(
             creerElement(
                 "p",
-                "secondary-text",
-                "Chargement de la zone…"
+                "zone-message",
+                "Chargement impossible : " +
+                error.message
             )
         );
 
-        try {
+        const reessayer = creerElement(
+            "button",
+            "action-button",
+            "Réessayer"
+        );
 
-            const { cycle, validations } =
-                await chargerCycle(
-                    user,
-                    zone.zone_key
-                );
+        reessayer.type = "button";
 
-            // Ignorer un chargement devenu obsolète
-
-            if (versionZone !== version) return;
-
-            actualiserCarte(
-                carte,
-                tachesZone,
-                validations
-            );
-
-            afficherCycle(
+        reessayer.addEventListener(
+            "click",
+            () => ouvrirZone(
                 zone,
                 carte,
                 tachesZone,
-                cycle,
-                validations,
                 versionZone,
-                message
-            );
+                message,
+                edition
+            )
+        );
 
-        } catch (error) {
+        panneau.append(reessayer);
 
-            if (versionZone !== version) return;
-
-            panneau.replaceChildren(
-                creerElement(
-                    "p",
-                    "zone-message",
-                    "Chargement impossible : " +
-                    error.message
-                )
-            );
-
-            const reessayer = creerElement(
-                "button",
-                "action-button",
-                "Réessayer"
-            );
-
-            reessayer.type = "button";
-
-            reessayer.addEventListener(
-                "click",
-                () => ouvrirZone(
-                    zone,
-                    carte,
-                    tachesZone,
-                    versionZone
-                )
-            );
-
-            panneau.append(reessayer);
-        }
     }
-
-
+}
     /* Affichage du cycle */
 
     function afficherCycle(
-        zone,
-        carte,
-        tachesZone,
-        cycle,
-        validations,
-        versionZone,
-        message
-    ) {
+    zone,
+    carte,
+    tachesZone,
+    cycle,
+    validations,
+    versionZone,
+    message,
+    edition = false
+) {
 
         panneau.replaceChildren();
 
@@ -307,7 +324,10 @@ function afficherGroupe(
 
         /* Exécution sécurisée d'une action */
 
-        async function executerAction(action) {
+        async function executerAction(
+    action,
+    editionApres = false
+) {
 
             if (enCours) return;
 
@@ -343,12 +363,13 @@ function afficherGroupe(
                 // chaque action, même en cas d'erreur.
 
                 await ouvrirZone(
-                    zone,
-                    carte,
-                    tachesZone,
-                    versionZone,
-                    messageAction
-                );
+    zone,
+    carte,
+    tachesZone,
+    versionZone,
+    messageAction,
+    editionApres
+);
 
             } finally {
 
@@ -361,7 +382,71 @@ function afficherGroupe(
             }
         }
 
+/* Mode modification des tâches */
 
+if (edition) {
+
+    afficherEditionTaches({
+
+        conteneur: panneau,
+
+        zoneKey: zone.zone_key,
+
+        taches: tachesZone,
+
+        executer: action =>
+            executerAction(action, true),
+
+        terminer: () => afficherCycle(
+            zone,
+            carte,
+            tachesZone,
+            cycle,
+            validations,
+            versionZone,
+            "",
+            false
+        )
+
+    });
+
+    return;
+}
+
+
+/* Bouton Modifier la liste */
+
+const ligneModifier = creerElement(
+    "div",
+    "zone-edit-toolbar"
+);
+
+const boutonModifier = creerElement(
+    "button",
+    "zone-edit-button",
+    "✎ Modifier la liste"
+);
+
+boutonModifier.type = "button";
+
+boutonModifier.addEventListener(
+    "click",
+    () => afficherCycle(
+        zone,
+        carte,
+        tachesZone,
+        cycle,
+        validations,
+        versionZone,
+        "",
+        true
+    )
+);
+
+ligneModifier.append(boutonModifier);
+
+panneau.append(ligneModifier);
+        
         /* Validation d'une tâche */
 
         function changerValidation(taskId, done) {
