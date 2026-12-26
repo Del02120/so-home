@@ -548,3 +548,129 @@ summary:focus-visible {
     }
 
 }
+
+/* =========================
+   CYCLES ET VALIDATIONS
+========================= */
+
+.cycle-info {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: var(--taupe);
+}
+
+.task-group-title {
+    margin: 20px 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.zone-task-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+}
+
+.task-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.task-checkbox {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: var(--taupe);
+    cursor: pointer;
+}
+
+.task-title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.task-done .task-title {
+    color: #897a70;
+}
+
+.task-date {
+    color: #897a70;
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+
+/* Progression */
+
+.progress-bar {
+    transition: width 0.3s ease;
+}
+
+
+/* Bouton Nouveau cycle */
+
+.zone-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--bordure);
+}
+
+.zone-reset-button {
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* Messages */
+
+.zone-message {
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--ivoire);
+    font-size: 13px;
+    color: var(--taupe);
+}
+
+
+/* Adaptation iPhone */
+
+@media (max-width: 760px) {
+
+    .task-label {
+        gap: 8px;
+    }
+
+    .zone-task-row {
+        gap: 8px;
+    }
+
+    .task-date {
+        font-size: 10px;
+    }
+
+    .task-checkbox {
+        width: 20px;
+        height: 20px;
+    }
+
+    .zone-actions {
+        justify-content: stretch;
+    }
+
+    .zone-reset-button {
+        width: 100%;
+    }
+
+}
