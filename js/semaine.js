@@ -6,7 +6,7 @@ import { supabase } from "./supabase-config.js?v=1";
 ========================= */
 
 // À désactiver après validation des tests.
-const MODE_TEST_APERCU = true;
+const MODE_TEST_APERCU = false;
 
 
 /* =========================
