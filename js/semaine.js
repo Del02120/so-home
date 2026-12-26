@@ -1,0 +1,760 @@
+import { supabase } from "./supabase-config.js?v=1";
+
+
+/* =========================
+   MODE TEST TEMPORAIRE
+========================= */
+
+// À désactiver après validation des tests.
+const MODE_TEST_APERCU = true;
+
+
+/* =========================
+   NOM DES ZONES
+========================= */
+
+const NOMS_ZONES = {
+    enfants: "Côté enfants",
+    parents: "Côté parents",
+    cuisine: "Côté cuisine",
+    buanderie: "Côté buanderie"
+};
+
+
+/* =========================
+   GESTION DES DATES
+========================= */
+
+function obtenirLundi() {
+
+    const parties = new Intl.DateTimeFormat("fr-FR", {
+        timeZone: "Europe/Paris",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
+
+    const valeurs = Object.fromEntries(
+        parties.map(p => [p.type, p.value])
+    );
+
+    const date = new Date(Date.UTC(
+        Number(valeurs.year),
+        Number(valeurs.month) - 1,
+        Number(valeurs.day)
+    ));
+
+    date.setUTCDate(
+        date.getUTCDate() -
+        ((date.getUTCDay() + 6) % 7)
+    );
+
+    return date.toISOString().slice(0, 10);
+}
+
+function ajouterJours(date, nombre) {
+
+    const resultat = new Date(
+        date + "T12:00:00Z"
+    );
+
+    resultat.setUTCDate(
+        resultat.getUTCDate() + nombre
+    );
+
+    return resultat.toISOString().slice(0, 10);
+}
+
+function formaterDate(date) {
+
+    return new Date(
+        date + "T12:00:00Z"
+    ).toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+    });
+}
+
+
+/* =========================
+   OUTILS D'AFFICHAGE
+========================= */
+
+function creerElement(tag, classe, texte) {
+
+    const element = document.createElement(tag);
+
+    if (classe) element.className = classe;
+
+    if (texte !== undefined) {
+        element.textContent = texte;
+    }
+
+    return element;
+}
+
+function creerBouton(texte, classe, action) {
+
+    const bouton = creerElement(
+        "button",
+        classe,
+        texte
+    );
+
+    bouton.type = "button";
+
+    bouton.addEventListener("click", action);
+
+    return bouton;
+}
+
+
+/* =========================
+   COMMUNICATION SUPABASE
+========================= */
+
+async function actionSemaine(
+    date,
+    action = "read",
+    options = {}
+) {
+
+    const { data, error } = await supabase.rpc(
+        "sohome_week_action_v1",
+        {
+            p_week: date,
+            p_action: action,
+            p_zone: options.zone ?? null,
+            p_item: options.item ?? null,
+            p_done: options.done ?? null,
+            p_expected_zone:
+                options.expectedZone ?? null
+        }
+    );
+
+    if (error) throw error;
+
+    return data;
+}
+
+
+/* =========================
+   ACCÈS À LA LISTE APPROFONDIE
+========================= */
+
+function ouvrirListeApprofondie(zoneKey) {
+
+    if (!NOMS_ZONES[zoneKey]) return;
+
+    const rubrique = document.querySelector(
+        ".section-zones"
+    );
+
+    const carte = document.querySelector(
+        '#zones-content .zone-card[data-zone="' +
+        zoneKey + '"]'
+    );
+
+    if (!rubrique || !carte) return;
+
+    rubrique.open = true;
+
+    if (
+        carte.getAttribute("aria-expanded")
+        !== "true"
+    ) {
+        carte.click();
+    }
+
+    rubrique.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+/* =========================
+   MA SEMAINE
+========================= */
+
+export async function chargerSemaine(user) {
+
+    const conteneur = document.getElementById(
+        "week-content"
+    );
+
+    const lundiActuel = obtenirLundi();
+
+    let enCours = false;
+
+
+    /* Chargement et actions */
+
+    async function charger(
+        date,
+        action = "read",
+        options = {}
+    ) {
+
+        if (enCours) return;
+
+        enCours = true;
+
+        conteneur
+            .querySelectorAll("button, input, select")
+            .forEach(element => {
+                element.disabled = true;
+            });
+
+        let plan;
+        let message = "";
+
+        try {
+
+            plan = await actionSemaine(
+                date,
+                action,
+                options
+            );
+
+        } catch (error) {
+
+            message = error.message;
+
+            // Relire les données réelles si
+            // une modification a échoué.
+
+            if (action !== "read") {
+
+                try {
+
+                    plan = await actionSemaine(
+                        date
+                    );
+
+                } catch (lectureError) {
+
+                    message +=
+                        " — " + lectureError.message;
+
+                }
+            }
+
+        } finally {
+
+            enCours = false;
+
+        }
+
+        if (plan) {
+
+            afficherProgramme(plan, message);
+
+        } else {
+
+            conteneur.replaceChildren(
+
+                creerElement(
+                    "p",
+                    "zone-message",
+                    "Chargement impossible : " +
+                    message
+                ),
+
+                creerBouton(
+                    "Réessayer",
+                    "action-button",
+                    () => charger(date)
+                )
+
+            );
+        }
+    }
+
+
+    /* Affichage du programme */
+
+    function afficherProgramme(plan, message) {
+
+        conteneur.replaceChildren();
+
+        const date = plan.week_start;
+
+        const semaineActuelle =
+            date === lundiActuel;
+
+        const testApercu =
+            MODE_TEST_APERCU &&
+            date > lundiActuel;
+
+        const modifiable =
+            semaineActuelle || testApercu;
+
+
+        /* Navigation entre les semaines */
+
+        const navigation = creerElement(
+            "div",
+            "week-navigation"
+        );
+
+        const precedent = creerBouton(
+            "‹",
+            "week-nav-button",
+            () => charger(
+                ajouterJours(date, -7)
+            )
+        );
+
+        precedent.setAttribute(
+            "aria-label",
+            "Semaine précédente"
+        );
+
+        const suivant = creerBouton(
+            "›",
+            "week-nav-button",
+            () => charger(
+                ajouterJours(date, 7)
+            )
+        );
+
+        suivant.setAttribute(
+            "aria-label",
+            "Semaine suivante"
+        );
+
+        const periode = creerElement(
+            "div",
+            "week-period"
+        );
+
+        periode.append(
+
+            creerElement(
+                "strong",
+                "",
+                "Semaine du " + formaterDate(date)
+            ),
+
+            creerElement(
+                "span",
+                "secondary-text",
+                plan.week_type
+            )
+
+        );
+
+        navigation.append(
+            precedent,
+            periode,
+            suivant
+        );
+
+        conteneur.append(navigation);
+
+
+        /* Retour à la semaine actuelle */
+
+        if (!semaineActuelle) {
+
+            conteneur.append(
+                creerBouton(
+                    "Revenir à cette semaine",
+                    "week-current-button",
+                    () => charger(lundiActuel)
+                )
+            );
+        }
+
+
+        /* Message éventuel */
+
+        if (message) {
+
+            conteneur.append(
+                creerElement(
+                    "p",
+                    "zone-message",
+                    message
+                )
+            );
+        }
+
+
+        /* Semaine sans programme */
+
+        if (!plan.active) {
+
+            if (
+                plan.start_week &&
+                date < plan.start_week
+            ) {
+
+                conteneur.append(
+
+                    creerElement(
+                        "p",
+                        "secondary-text",
+                        "Ton programme débutera le " +
+                        formaterDate(plan.start_week) +
+                        "."
+                    ),
+
+                    creerBouton(
+                        "Voir la semaine de départ",
+                        "action-button",
+                        () => charger(plan.start_week)
+                    )
+
+                );
+
+            } else {
+
+                conteneur.append(
+                    creerElement(
+                        "p",
+                        "secondary-text",
+                        "Aucun programme de ménage " +
+                        "prévu cette semaine."
+                    )
+                );
+            }
+
+            return;
+        }
+
+
+        /* Information sur les aperçus */
+
+        if (testApercu) {
+
+            conteneur.append(
+                creerElement(
+                    "p",
+                    "week-preview-message",
+                    "Mode test temporaire — " +
+                    "les validations sont enregistrées."
+                )
+            );
+
+        } else if (!semaineActuelle) {
+
+            conteneur.append(
+                creerElement(
+                    "p",
+                    "secondary-text",
+                    "Consultation du programme."
+                )
+            );
+        }
+
+
+        /* Zone approfondie */
+
+        const bandeau = creerElement(
+            "div",
+            "week-zone-banner"
+        );
+
+        bandeau.dataset.zone = plan.zone_key;
+
+        const zoneTitre = creerElement(
+            "div",
+            "week-zone-title"
+        );
+
+        zoneTitre.append(
+
+            creerElement(
+                "span",
+                "secondary-text",
+                "Zone approfondie du mercredi"
+            ),
+
+            creerElement(
+                "strong",
+                "",
+                NOMS_ZONES[plan.zone_key]
+            )
+
+        );
+
+        bandeau.append(zoneTitre);
+
+
+        /* Permutation des zones */
+
+        const validations =
+            plan.checklist || {};
+
+        const optionsZones =
+            plan.available_zones || [];
+
+        if (
+            modifiable &&
+            optionsZones.length > 1
+        ) {
+
+            const groupe = creerElement(
+                "div",
+                "week-zone-change"
+            );
+
+            const selection = creerElement(
+                "select",
+                "week-zone-select"
+            );
+
+            selection.setAttribute(
+                "aria-label",
+                "Modifier la zone de cette semaine"
+            );
+
+            for (const zone of optionsZones) {
+
+                const option = creerElement(
+                    "option",
+                    "",
+                    NOMS_ZONES[zone]
+                );
+
+                option.value = zone;
+
+                selection.append(option);
+            }
+
+            selection.value = plan.zone_key;
+
+            const bouton = creerBouton(
+                "Permuter",
+                "week-change-button",
+                () => {
+
+                    if (!window.confirm(
+                        "Permuter la zone prévue avec " +
+                        NOMS_ZONES[selection.value] +
+                        " ?"
+                    )) return;
+
+                    charger(
+                        date,
+                        "zone",
+                        {
+                            zone: selection.value,
+                            expectedZone:
+                                plan.zone_key
+                        }
+                    );
+                }
+            );
+
+            const dejaValide =
+                Object.keys(validations).length > 0;
+
+            selection.disabled = dejaValide;
+            bouton.disabled = true;
+
+            selection.addEventListener(
+                "change",
+                () => {
+
+                    bouton.disabled =
+                        dejaValide ||
+                        selection.value ===
+                            plan.zone_key;
+                }
+            );
+
+            groupe.append(selection, bouton);
+
+            bandeau.append(groupe);
+
+            if (dejaValide) {
+
+                bandeau.append(
+                    creerElement(
+                        "p",
+                        "week-zone-help",
+                        "Décoche les tâches avant " +
+                        "de permuter la zone."
+                    )
+                );
+            }
+        }
+
+        conteneur.append(bandeau);
+
+
+        /* Programme des trois jours */
+
+        const grille = creerElement(
+            "div",
+            "week-plan-grid"
+        );
+
+        const jours = [
+
+            {
+                numero: 1,
+                titre: "Lundi",
+                sousTitre: "Poussières et aspirateur"
+            },
+
+            {
+                numero: 2,
+                titre: "Mardi",
+                sousTitre: "Nettoyage des sanitaires"
+            },
+
+            {
+                numero: 3,
+                titre: "Mercredi",
+                sousTitre: "Entretien approfondi"
+            }
+
+        ];
+
+        for (const jour of jours) {
+
+            const carte = creerElement(
+                "div",
+                "week-day-card"
+            );
+
+            const items = plan.items.filter(
+                item => item.day === jour.numero
+            );
+
+            const nombre = items.filter(
+                item =>
+                    Object.prototype.hasOwnProperty.call(
+                        validations,
+                        item.key
+                    )
+            ).length;
+
+            const titre = creerElement(
+                "div",
+                "week-day-heading"
+            );
+
+            titre.append(
+
+                creerElement(
+                    "strong",
+                    "",
+                    jour.titre
+                ),
+
+                creerElement(
+                    "span",
+                    "week-counter",
+                    nombre + " / " + items.length
+                )
+
+            );
+
+            carte.append(
+
+                titre,
+
+                creerElement(
+                    "p",
+                    "secondary-text",
+                    jour.sousTitre
+                )
+
+            );
+
+
+            /* Cases à cocher */
+
+            for (const item of items) {
+
+                const ligne = creerElement(
+                    "label",
+                    "week-check-row"
+                );
+
+                const caseACocher = creerElement(
+                    "input",
+                    "task-checkbox"
+                );
+
+                caseACocher.type = "checkbox";
+
+                caseACocher.checked =
+                    Object.prototype.hasOwnProperty.call(
+                        validations,
+                        item.key
+                    );
+
+                caseACocher.disabled = !modifiable;
+
+                caseACocher.addEventListener(
+                    "change",
+                    () => charger(
+                        date,
+                        "check",
+                        {
+                            item: item.key,
+                            done: caseACocher.checked,
+                            expectedZone:
+                                plan.zone_key
+                        }
+                    )
+                );
+
+                ligne.append(
+
+                    caseACocher,
+
+                    creerElement(
+                        "span",
+                        "",
+                        item.label
+                    )
+
+                );
+
+                carte.append(ligne);
+            }
+
+
+            /* Accès aux tâches approfondies */
+
+            if (jour.numero === 3) {
+
+                carte.append(
+                    creerBouton(
+                        "Ouvrir la liste approfondie",
+                        "week-deep-button",
+                        () => ouvrirListeApprofondie(
+                            plan.zone_key
+                        )
+                    )
+                );
+            }
+
+            grille.append(carte);
+        }
+
+        conteneur.append(grille);
+    }
+
+
+    /* Afficher la semaine actuelle au lancement */
+
+    conteneur.replaceChildren(
+        creerElement(
+            "p",
+            "secondary-text",
+            "Chargement de la semaine…"
+        )
+    );
+
+    await charger(lundiActuel);
+}
