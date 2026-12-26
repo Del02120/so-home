@@ -1,5 +1,12 @@
 import { supabase } from "./supabase-config.js?v=1";
 
+import {
+    chargerCycle,
+    modifierValidation,
+    nouveauCycle,
+    formaterDate
+} from "./cycles.js?v=1";
+
 
 /* =========================
    OUTILS D'AFFICHAGE
@@ -20,67 +27,38 @@ function creerElement(tag, classe, texte) {
 
 
 /* =========================
-   AFFICHAGE DES TÂCHES
+   PROGRESSION DES CARTES
 ========================= */
 
-function afficherTaches(zone, taches, panneau) {
+function actualiserCarte(carte, taches, validations) {
 
-    panneau.replaceChildren();
+    const total = taches.length;
 
-    panneau.dataset.zone = zone.zone_key;
+    const nombre = taches.filter(
+        tache => validations.has(tache.id)
+    ).length;
 
-    const titre = creerElement(
-        "h3",
-        "zone-detail-title",
-        zone.name
-    );
+    carte.querySelector(".zone-info").textContent =
+        nombre + " / " + total + " tâches";
 
-    const liste = creerElement(
-        "ul",
-        "zone-task-list"
-    );
+    const pourcentage = total
+        ? nombre / total * 100
+        : 0;
 
-    for (const tache of taches) {
-
-        const ligne = creerElement(
-            "li",
-            "zone-task-row",
-            tache.title
-        );
-
-        ligne.dataset.taskId = tache.id;
-
-        liste.append(ligne);
-    }
-
-    panneau.append(titre);
-
-    if (taches.length === 0) {
-
-        panneau.append(
-            creerElement(
-                "p",
-                "secondary-text",
-                "Aucune tâche dans cette zone."
-            )
-        );
-
-    } else {
-
-        panneau.append(liste);
-    }
-
-    panneau.hidden = false;
+    carte.querySelector(".progress-bar").style.width =
+        pourcentage + "%";
 }
 
 
 /* =========================
-   CARTES DES ZONES
+   AFFICHAGE D'UN GROUPE
 ========================= */
 
 function afficherGroupe(
+    user,
     zones,
     taches,
+    validationsInitiales,
     conteneur,
     identifiant
 ) {
@@ -100,10 +78,17 @@ function afficherGroupe(
 
     const boutons = [];
 
+    let version = 0;
+    let enCours = false;
+
+
+    /* Fermeture de la liste */
+
     function fermerPanneau() {
 
-        panneau.hidden = true;
+        version++;
 
+        panneau.hidden = true;
         panneau.replaceChildren();
 
         boutons.forEach(bouton => {
@@ -114,14 +99,409 @@ function afficherGroupe(
         });
     }
 
+
+    /* Création d'une ligne de tâche */
+
+    function creerLigne(tache, validation, action) {
+
+        const ligne = creerElement(
+            "li",
+            "zone-task-row"
+        );
+
+        ligne.dataset.taskId = tache.id;
+
+        if (validation) {
+            ligne.classList.add("task-done");
+        }
+
+        const label = creerElement(
+            "label",
+            "task-label"
+        );
+
+        const caseACocher = creerElement(
+            "input",
+            "task-checkbox"
+        );
+
+        caseACocher.type = "checkbox";
+        caseACocher.checked = !!validation;
+
+        label.append(
+
+            caseACocher,
+
+            creerElement(
+                "span",
+                "task-title",
+                tache.title
+            )
+
+        );
+
+        ligne.append(label);
+
+        if (validation) {
+
+            ligne.append(
+                creerElement(
+                    "span",
+                    "task-date",
+                    formaterDate(
+                        validation.completed_on
+                    )
+                )
+            );
+        }
+
+        caseACocher.addEventListener(
+            "change",
+            () => action(
+                tache.id,
+                caseACocher.checked
+            )
+        );
+
+        return ligne;
+    }
+
+
+    /* Chargement de la zone sélectionnée */
+
+    async function ouvrirZone(
+        zone,
+        carte,
+        tachesZone,
+        versionZone,
+        message = ""
+    ) {
+
+        panneau.dataset.zone = zone.zone_key;
+        panneau.hidden = false;
+
+        panneau.replaceChildren(
+            creerElement(
+                "p",
+                "secondary-text",
+                "Chargement de la zone…"
+            )
+        );
+
+        try {
+
+            const { cycle, validations } =
+                await chargerCycle(
+                    user,
+                    zone.zone_key
+                );
+
+            // Ignorer un chargement devenu obsolète
+
+            if (versionZone !== version) return;
+
+            actualiserCarte(
+                carte,
+                tachesZone,
+                validations
+            );
+
+            afficherCycle(
+                zone,
+                carte,
+                tachesZone,
+                cycle,
+                validations,
+                versionZone,
+                message
+            );
+
+        } catch (error) {
+
+            if (versionZone !== version) return;
+
+            panneau.replaceChildren(
+                creerElement(
+                    "p",
+                    "zone-message",
+                    "Chargement impossible : " +
+                    error.message
+                )
+            );
+
+            const reessayer = creerElement(
+                "button",
+                "action-button",
+                "Réessayer"
+            );
+
+            reessayer.type = "button";
+
+            reessayer.addEventListener(
+                "click",
+                () => ouvrirZone(
+                    zone,
+                    carte,
+                    tachesZone,
+                    versionZone
+                )
+            );
+
+            panneau.append(reessayer);
+        }
+    }
+
+
+    /* Affichage du cycle */
+
+    function afficherCycle(
+        zone,
+        carte,
+        tachesZone,
+        cycle,
+        validations,
+        versionZone,
+        message
+    ) {
+
+        panneau.replaceChildren();
+
+        const restantes = tachesZone.filter(
+            tache => !validations.has(tache.id)
+        );
+
+        const effectuees = tachesZone.filter(
+            tache => validations.has(tache.id)
+        );
+
+        panneau.append(
+
+            creerElement(
+                "h3",
+                "zone-detail-title",
+                zone.name
+            ),
+
+            creerElement(
+                "p",
+                "cycle-info",
+                "Cycle n°" + cycle.cycle_number +
+                " · " + effectuees.length +
+                " / " + tachesZone.length +
+                " tâches"
+            )
+
+        );
+
+        if (message) {
+
+            panneau.append(
+                creerElement(
+                    "p",
+                    "zone-message",
+                    message
+                )
+            );
+        }
+
+
+        /* Exécution sécurisée d'une action */
+
+        async function executerAction(action) {
+
+            if (enCours) return;
+
+            enCours = true;
+
+            boutons.forEach(bouton => {
+                bouton.disabled = true;
+            });
+
+            panneau
+                .querySelectorAll("input, button")
+                .forEach(element => {
+                    element.disabled = true;
+                });
+
+            let messageAction = "";
+
+            try {
+
+                await action();
+
+            } catch (error) {
+
+                messageAction =
+                    "Action non confirmée : " +
+                    error.message;
+
+            }
+
+            try {
+
+                // Relire les données réelles après
+                // chaque action, même en cas d'erreur.
+
+                await ouvrirZone(
+                    zone,
+                    carte,
+                    tachesZone,
+                    versionZone,
+                    messageAction
+                );
+
+            } finally {
+
+                enCours = false;
+
+                boutons.forEach(bouton => {
+                    bouton.disabled = false;
+                });
+
+            }
+        }
+
+
+        /* Validation d'une tâche */
+
+        function changerValidation(taskId, done) {
+
+            return executerAction(
+                () => modifierValidation(
+                    zone.zone_key,
+                    cycle.id,
+                    taskId,
+                    done
+                )
+            );
+        }
+
+
+        /* Tâches restant à effectuer */
+
+        panneau.append(
+            creerElement(
+                "h4",
+                "task-group-title",
+                "À effectuer en priorité"
+            )
+        );
+
+        const listeRestantes = creerElement(
+            "ul",
+            "zone-task-list"
+        );
+
+        for (const tache of restantes) {
+
+            listeRestantes.append(
+                creerLigne(
+                    tache,
+                    null,
+                    changerValidation
+                )
+            );
+        }
+
+        if (restantes.length === 0) {
+
+            panneau.append(
+                creerElement(
+                    "p",
+                    "secondary-text",
+                    "Toutes les tâches du cycle " +
+                    "ont été effectuées."
+                )
+            );
+
+        } else {
+
+            panneau.append(listeRestantes);
+        }
+
+
+        /* Tâches déjà effectuées */
+
+        if (effectuees.length > 0) {
+
+            panneau.append(
+                creerElement(
+                    "h4",
+                    "task-group-title",
+                    "Déjà effectuées dans ce cycle"
+                )
+            );
+
+            const listeEffectuees = creerElement(
+                "ul",
+                "zone-task-list"
+            );
+
+            for (const tache of effectuees) {
+
+                listeEffectuees.append(
+                    creerLigne(
+                        tache,
+                        validations.get(tache.id),
+                        changerValidation
+                    )
+                );
+            }
+
+            panneau.append(listeEffectuees);
+        }
+
+
+        /* Bouton Nouveau cycle */
+
+        const pied = creerElement(
+            "div",
+            "zone-actions"
+        );
+
+        const boutonCycle = creerElement(
+            "button",
+            "action-button zone-reset-button",
+            "Nouveau cycle"
+        );
+
+        boutonCycle.type = "button";
+
+        boutonCycle.addEventListener(
+            "click",
+            () => {
+
+                const confirmation = window.confirm(
+                    "Démarrer un nouveau cycle pour " +
+                    zone.name +
+                    " ? Les cases seront remises à zéro, " +
+                    "mais l’historique sera conservé."
+                );
+
+                if (!confirmation) return;
+
+                executerAction(
+                    () => nouveauCycle(
+                        zone.zone_key,
+                        cycle.id
+                    )
+                );
+            }
+        );
+
+        pied.append(boutonCycle);
+        panneau.append(pied);
+    }
+
+
+    /* Création des cartes colorées */
+
     for (const zone of zones) {
 
         const tachesZone = taches.filter(
             tache =>
                 tache.zone_key === zone.zone_key
         );
-
-        const nombre = tachesZone.length;
 
         const carte = creerElement(
             "button",
@@ -141,6 +521,18 @@ function afficherGroupe(
             identifiant
         );
 
+        const progression = creerElement(
+            "div",
+            "progress-track"
+        );
+
+        progression.append(
+            creerElement(
+                "div",
+                "progress-bar"
+            )
+        );
+
         carte.append(
 
             creerElement(
@@ -151,17 +543,22 @@ function afficherGroupe(
 
             creerElement(
                 "span",
-                "zone-info",
-                nombre + (
-                    nombre > 1
-                        ? " tâches"
-                        : " tâche"
-                )
-            )
+                "zone-info"
+            ),
+
+            progression
 
         );
 
+        actualiserCarte(
+            carte,
+            tachesZone,
+            validationsInitiales
+        );
+
         carte.addEventListener("click", () => {
+
+            if (enCours) return;
 
             const dejaOuvert =
                 carte.getAttribute(
@@ -177,12 +574,12 @@ function afficherGroupe(
                 "true"
             );
 
-            afficherTaches(
+            ouvrirZone(
                 zone,
+                carte,
                 tachesZone,
-                panneau
+                version
             );
-
         });
 
         boutons.push(carte);
@@ -202,45 +599,91 @@ function afficherGroupe(
 
 export async function chargerZones(user) {
 
-    const [zonesResult, tasksResult] =
-        await Promise.all([
+    const [
+        zonesResult,
+        tasksResult,
+        cyclesResult
+    ] = await Promise.all([
 
-            supabase
-                .from("sohome_zones")
-                .select("*")
-                .eq("user_id", user.id)
-                .order("display_order"),
+        supabase
+            .from("sohome_zones")
+            .select("*")
+            .eq("user_id", user.id)
+            .order("display_order"),
 
-            supabase
-                .from("sohome_tasks")
+        supabase
+            .from("sohome_tasks")
+            .select(
+                "id,zone_key,title,display_order"
+            )
+            .eq("user_id", user.id)
+            .eq("is_archived", false)
+            .order("display_order")
+            .order("id"),
+
+        supabase
+            .from("sohome_cycles")
+            .select("id,zone_key")
+            .eq("user_id", user.id)
+            .is("closed_at", null)
+
+    ]);
+
+    if (zonesResult.error) throw zonesResult.error;
+
+    if (tasksResult.error) throw tasksResult.error;
+
+    if (cyclesResult.error) throw cyclesResult.error;
+
+
+    /* Progression des cycles actifs */
+
+    const cyclesIds = cyclesResult.data.map(
+        cycle => cycle.id
+    );
+
+    let validationsInitiales = new Map();
+
+    if (cyclesIds.length > 0) {
+
+        const { data: historique, error } =
+            await supabase
+                .from("sohome_history")
                 .select(
-                    "id,zone_key,title,display_order"
+                    "task_id,completed_on"
                 )
                 .eq("user_id", user.id)
-                .eq("is_archived", false)
-                .order("display_order")
-                .order("id")
+                .eq("event_type", "task")
+                .in("cycle_id", cyclesIds)
+                .is("voided_at", null);
 
-        ]);
+        if (error) throw error;
 
-    if (zonesResult.error) {
-        throw zonesResult.error;
-    }
-
-    if (tasksResult.error) {
-        throw tasksResult.error;
+        validationsInitiales = new Map(
+            historique.map(entree => [
+                entree.task_id,
+                entree
+            ])
+        );
     }
 
     const zones = zonesResult.data;
     const taches = tasksResult.data;
 
+
+    /* Les quatre zones principales */
+
     afficherGroupe(
+
+        user,
 
         zones.filter(
             zone => zone.is_rotating
         ),
 
         taches,
+
+        validationsInitiales,
 
         document.getElementById(
             "zones-content"
@@ -250,13 +693,20 @@ export async function chargerZones(user) {
 
     );
 
+
+    /* Le second étage */
+
     afficherGroupe(
+
+        user,
 
         zones.filter(
             zone => !zone.is_rotating
         ),
 
         taches,
+
+        validationsInitiales,
 
         document.getElementById(
             "upstairs-content"
