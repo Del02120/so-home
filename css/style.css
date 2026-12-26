@@ -674,3 +674,145 @@ summary:focus-visible {
     }
 
 }
+
+/* =========================
+   PERSONNALISATION DES TÂCHES
+========================= */
+
+.zone-edit-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: 4px 0 12px;
+}
+
+.zone-edit-button {
+    background: transparent;
+    color: var(--taupe);
+    border: 1px solid var(--bordure);
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+.task-editor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.task-editor-header .task-group-title {
+    margin: 0;
+}
+
+
+/* Ajout et renommage */
+
+.task-add-form,
+.task-rename-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.task-add-form {
+    margin-bottom: 16px;
+}
+
+.task-edit-input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--bordure);
+    border-radius: 9px;
+    background: var(--ivoire);
+    color: var(--taupe);
+    font-size: 16px;
+}
+
+
+/* Liste en mode modification */
+
+.task-edit-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.task-edit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--bordure);
+}
+
+.task-edit-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.task-edit-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.task-tool-button {
+    min-width: 34px;
+    min-height: 34px;
+    padding: 4px 8px;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    color: var(--taupe);
+    background: var(--ivoire);
+    font-size: 16px;
+}
+
+.task-tool-button:disabled {
+    opacity: 0.3;
+}
+
+.task-remove-button {
+    color: #A66B68;
+}
+
+
+/* Adaptation iPhone */
+
+@media (max-width: 760px) {
+
+    .task-edit-row {
+        flex-wrap: wrap;
+    }
+
+    .task-edit-title {
+        flex-basis: 100%;
+    }
+
+    .task-edit-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .task-tool-button {
+        min-width: 40px;
+        min-height: 40px;
+    }
+
+    .task-rename-form {
+        flex-wrap: wrap;
+    }
+
+    .task-rename-form .task-edit-input {
+        flex-basis: 100%;
+    }
+
+}
