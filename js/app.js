@@ -1,6 +1,6 @@
 import { supabase } from "./supabase-config.js?v=1";
 import { chargerZones } from "./zones.js?v=3";
-
+import { chargerSemaine } from "./semaine.js?v=1";
 
 /* =========================
    ÉLÉMENTS DE L'INTERFACE
@@ -168,92 +168,6 @@ function adapterRubriques() {
     });
 }
 
-
-/* =========================
-   LECTURE DE MON ESSENTIEL
-========================= */
-
-async function chargerSemaine(user) {
-
-    const lundi = obtenirLundi();
-
-    const conteneur = document.getElementById("week-content");
-
-    conteneur.replaceChildren();
-
-    const { data: semaine, error } = await supabase
-        .from("weeks")
-        .select("week_start,week_type")
-        .eq("user_id", user.id)
-        .eq("week_start", lundi)
-        .maybeSingle();
-
-    if (error) throw error;
-
-    const date = new Date(lundi + "T12:00:00Z");
-
-    const dateFormatee = date.toLocaleDateString("fr-FR", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC"
-    });
-
-    conteneur.append(
-        creerElement(
-            "p",
-            "secondary-text",
-            "Semaine du " + dateFormatee
-        ),
-        creerElement(
-            "h3",
-            "",
-            semaine?.week_type || "À définir"
-        )
-    );
-
-    await afficherTexteProgramme(semaine, conteneur, user);
-}
-
-async function afficherTexteProgramme(
-    semaine,
-    conteneur,
-    user
-) {
-
-    const { data: settings, error } = await supabase
-        .from("sohome_settings")
-        .select("eligible_week_types")
-        .eq("user_id", user.id)
-        .single();
-
-    if (error) {
-
-        conteneur.append(
-            creerElement(
-                "p",
-                "",
-                "Impossible de lire les paramètres."
-            )
-        );
-
-        return;
-    }
-
-    const type = semaine?.week_type || "À définir";
-
-    const active = settings.eligible_week_types.includes(type);
-
-    conteneur.append(
-        creerElement(
-            "p",
-            "secondary-text",
-            active
-                ? "Le programme de ménage sera disponible ici."
-                : "Aucun programme de ménage prévu cette semaine."
-        )
-    );
-}
 
 
 
