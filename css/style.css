@@ -816,3 +816,224 @@ summary:focus-visible {
     }
 
 }
+
+/* =========================
+   PROGRAMME DE MA SEMAINE
+========================= */
+
+.week-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.week-nav-button {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--bordure);
+    background: var(--ivoire);
+    color: var(--taupe);
+    font-size: 24px;
+    line-height: 1;
+}
+
+.week-period {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    gap: 3px;
+}
+
+.week-current-button {
+    display: block;
+    margin: 0 auto 16px;
+    padding: 6px 12px;
+    border: 1px solid var(--bordure);
+    background: transparent;
+    border-radius: 16px;
+    color: var(--taupe);
+    font-size: 12px;
+}
+
+.week-preview-message {
+    background: var(--ivoire);
+    color: var(--taupe);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* Zone de la semaine */
+
+.week-zone-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    margin: 16px 0;
+    border-radius: 14px;
+    background: var(--beige);
+}
+
+.week-zone-banner[data-zone="enfants"] {
+    background: var(--enfants);
+}
+
+.week-zone-banner[data-zone="parents"] {
+    background: var(--parents);
+}
+
+.week-zone-banner[data-zone="cuisine"] {
+    background: var(--cuisine);
+}
+
+.week-zone-banner[data-zone="buanderie"] {
+    background: var(--buanderie);
+}
+
+.week-zone-title {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.week-zone-title strong {
+    font-size: 19px;
+}
+
+.week-zone-change {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.week-zone-select {
+    max-width: 100%;
+    padding: 8px;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    background: var(--papier);
+    color: var(--taupe);
+    font-size: 16px;
+}
+
+.week-change-button {
+    border: 1px solid var(--bordure);
+    background: var(--papier);
+    color: var(--taupe);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+.week-zone-help {
+    font-size: 12px;
+    margin: 0;
+}
+
+
+/* Les trois journées */
+
+.week-plan-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px;
+}
+
+.week-day-card {
+    padding: 14px;
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
+    background: var(--papier);
+    min-width: 0;
+}
+
+.week-day-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.week-day-heading strong {
+    font-size: 17px;
+}
+
+.week-counter {
+    background: var(--beige);
+    border-radius: 20px;
+    padding: 4px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.week-check-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--bordure);
+    cursor: pointer;
+    min-height: 44px;
+    font-size: 14px;
+}
+
+.week-check-row span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.week-deep-button {
+    width: 100%;
+    margin-top: 15px;
+    padding: 10px 8px;
+    border: none;
+    border-radius: 9px;
+    background: var(--beige-rose);
+    color: var(--taupe);
+    font-size: 13px;
+}
+
+
+/* Adaptation iPhone */
+
+@media (max-width: 760px) {
+
+    .week-plan-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .week-zone-banner {
+        padding: 12px;
+    }
+
+    .week-zone-change {
+        width: 100%;
+    }
+
+    .week-zone-select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .week-day-card {
+        padding: 12px;
+    }
+
+    .week-period strong {
+        font-size: 13px;
+    }
+
+}
