@@ -452,3 +452,99 @@ summary:focus-visible {
         padding: 26px;
     }
 }
+
+/* =========================
+   DÉTAIL DES ZONES
+========================= */
+
+.zone-card {
+    transition: box-shadow 0.2s ease;
+}
+
+.zone-card[aria-expanded="true"] {
+    box-shadow: inset 0 0 0 2px var(--taupe);
+}
+
+.zone-detail {
+    margin-top: 16px;
+    padding: 18px;
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
+    background: var(--papier);
+}
+
+.zone-detail-title {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: 600;
+    background: var(--beige);
+}
+
+
+/* Couleur du titre selon la zone */
+
+.zone-detail[data-zone="enfants"] .zone-detail-title {
+    background: var(--enfants);
+}
+
+.zone-detail[data-zone="parents"] .zone-detail-title {
+    background: var(--parents);
+}
+
+.zone-detail[data-zone="cuisine"] .zone-detail-title {
+    background: var(--cuisine);
+}
+
+.zone-detail[data-zone="buanderie"] .zone-detail-title {
+    background: var(--buanderie);
+}
+
+.zone-detail[data-zone="second_etage"] .zone-detail-title {
+    background: var(--etage);
+}
+
+
+/* Liste des tâches */
+
+.zone-task-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.zone-task-row {
+    padding: 11px 4px;
+    border-bottom: 1px solid var(--bordure);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.zone-task-row:last-child {
+    border-bottom: none;
+}
+
+
+/* Second étage */
+
+#upstairs-content .zone-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+
+/* Adaptation iPhone */
+
+@media (max-width: 760px) {
+
+    .zone-detail {
+        padding: 12px;
+        margin-top: 12px;
+    }
+
+    .zone-task-row {
+        font-size: 14px;
+        padding: 10px 2px;
+    }
+
+}
