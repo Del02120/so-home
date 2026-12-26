@@ -1,5 +1,5 @@
 import { supabase } from "./supabase-config.js?v=1";
-import { chargerZones } from "./zones.js?v=1";
+import { chargerZones } from "./zones.js?v=2";
 
 
 /* =========================
