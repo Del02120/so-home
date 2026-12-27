@@ -5,7 +5,7 @@ import {
     modifierValidation,
     nouveauCycle,
     formaterDate
-} from "./cycles.js?v=1";
+} from "./cycles.js?v=2";
 
 import {
     chargerTaches,
@@ -132,32 +132,49 @@ function afficherGroupe(
         caseACocher.type = "checkbox";
         caseACocher.checked = !!validation;
 
-        label.append(
+        const texteTache = creerElement(
+    "span",
+    "task-text"
+);
 
-            caseACocher,
+texteTache.append(
 
-            creerElement(
-                "span",
-                "task-title",
-                tache.title
-            )
+    creerElement(
+        "span",
+        "task-title",
+        tache.title
+    )
 
-        );
+);
 
-        ligne.append(label);
 
-        if (validation) {
+const derniereDate =
+    tache.derniere_realisation ||
+    validation?.completed_on ||
+    null;
 
-            ligne.append(
-                creerElement(
-                    "span",
-                    "task-date",
-                    formaterDate(
-                        validation.completed_on
-                    )
-                )
-            );
-        }
+
+if (derniereDate) {
+
+    texteTache.append(
+
+        creerElement(
+            "span",
+            "task-last-date",
+            "Dernière réalisation : " +
+            formaterDate(derniereDate)
+        )
+
+    );
+}
+
+
+label.append(
+    caseACocher,
+    texteTache
+);
+
+ligne.append(label);
 
         caseACocher.addEventListener(
             "change",
@@ -210,7 +227,18 @@ async function ouvrirZone(
 
             ]);
 
-        const { cycle, validations } = etat;
+        const {
+    cycle,
+    validations,
+    dernieresRealisations
+} = etat;
+
+tachesActualisees.forEach(tache => {
+
+    tache.derniere_realisation =
+        dernieresRealisations.get(tache.id) || null;
+
+});
 
         if (versionZone !== version) return;
 
