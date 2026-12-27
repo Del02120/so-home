@@ -1037,3 +1037,273 @@ summary:focus-visible {
     }
 
 }
+
+/* =========================
+   MES VITRES
+========================= */
+
+.window-month-title {
+    text-align: center;
+    font-size: 15px;
+}
+
+.window-month-summary {
+    background: var(--ivoire);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 12px 0;
+}
+
+.window-month-summary strong,
+.window-month-summary span {
+    display: block;
+}
+
+.window-month-summary .secondary-text {
+    margin-top: 4px;
+}
+
+
+/* Les étages */
+
+.window-floor {
+    margin-top: 12px;
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.window-floor > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: var(--beige);
+    font-size: 14px;
+}
+
+.window-floor[data-floor="0"] > summary {
+    background: var(--beige-rose);
+}
+
+.window-floor[data-floor="1"] > summary {
+    background: var(--parents);
+}
+
+.window-floor[data-floor="2"] > summary {
+    background: var(--buanderie);
+}
+
+.window-floor:not([open]) > summary::after {
+    content: "+";
+}
+
+.window-floor[open] > summary::after {
+    content: "−";
+}
+
+.window-floor-count {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: normal;
+    white-space: nowrap;
+}
+
+.window-floor-content {
+    padding: 12px;
+}
+
+.window-group-title {
+    margin: 16px 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* Grille des petites fenêtres */
+
+.window-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(65px, 1fr));
+    gap: 8px;
+    margin: 10px 0 16px;
+}
+
+.window-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    min-width: 0;
+    padding: 8px 3px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--taupe);
+}
+
+.window-card:not(:disabled):hover {
+    background: var(--ivoire);
+    border-color: var(--bordure);
+}
+
+.window-picture {
+    position: relative;
+    display: block;
+    width: 35px;
+    height: 45px;
+    flex-shrink: 0;
+    background: #E5EFF5;
+    border: 2px solid #9E9184;
+    border-radius: 3px;
+}
+
+.window-picture::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: #9E9184;
+}
+
+.window-picture::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #9E9184;
+}
+
+
+/* Vitre nettoyée */
+
+.window-done {
+    background: #EFF4EC;
+}
+
+.window-done .window-picture {
+    background: #A9C6AD;
+    border-color: #698A6D;
+}
+
+.window-done .window-picture::before,
+.window-done .window-picture::after {
+    background: #698A6D;
+}
+
+.window-unscheduled .window-picture {
+    background: var(--beige);
+}
+
+.window-card:disabled {
+    opacity: 0.85;
+}
+
+.window-name {
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.window-date {
+    font-size: 9px;
+    text-align: center;
+    color: var(--taupe);
+}
+
+
+/* Personnalisation des vitres */
+
+.window-editor-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--bordure);
+}
+
+.window-editor-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.window-editor-info strong,
+.window-editor-info span {
+    display: block;
+}
+
+.window-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.window-schedule-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.window-schedule-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    font-size: 13px;
+}
+
+.window-schedule-select {
+    width: 100%;
+    padding: 8px 5px;
+    font-size: 13px;
+    border: 1px solid var(--bordure);
+    background: var(--papier);
+    color: var(--taupe);
+    border-radius: 8px;
+}
+
+.window-form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 15px;
+}
+
+
+/* Adaptation iPhone */
+
+@media (max-width: 760px) {
+
+    .window-grid {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .window-floor-content {
+        padding: 9px;
+    }
+
+    .window-picture {
+        width: 33px;
+        height: 43px;
+    }
+
+    .window-editor-info strong {
+        font-size: 13px;
+    }
+
+    .window-editor-info .secondary-text {
+        font-size: 11px;
+    }
+
+}
