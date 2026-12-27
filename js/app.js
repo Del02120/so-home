@@ -1,5 +1,5 @@
 import { supabase } from "./supabase-config.js?v=1";
-import { chargerZones } from "./zones.js?v=3";
+import { chargerZones } from "./zones.js?v=4";
 import { chargerSemaine } from "./semaine.js?v=5";
 import { chargerVitres } from "./vitres.js?v=3";
 import { chargerDraps } from "./draps.js?v=1";
@@ -188,10 +188,7 @@ async function ouvrirApplication(user) {
 
     adapterRubriques();
 
-    afficherTexte(
-        "history-content",
-        "L’historique sera disponible ici."
-    );
+    
 
     try {
 
