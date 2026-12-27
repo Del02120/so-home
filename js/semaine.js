@@ -125,7 +125,7 @@ async function actionSemaine(
 ) {
 
     const { data, error } = await supabase.rpc(
-        "sohome_dashboard_week_v2",
+        "sohome_dashboard_week_v3",
         {
             p_week: date,
             p_action: action,
@@ -572,6 +572,45 @@ if (draps.length > 0) {
     );
 }
 
+/* Entretien annuel du second étage */
+
+if (plan.upstairs_due === true) {
+
+    ajouterLigne(
+        "🧹",
+        "Second étage : entretien annuel",
+        "upstairs",
+        () => {
+
+            const section = document.querySelector(
+                ".section-upstairs"
+            );
+
+            if (!section) return;
+
+            section.open = true;
+
+            const carte = section.querySelector  (
+                '.zone-card[data-zone="second_etage"]'
+            );
+
+            if (
+                carte &&
+                carte.getAttribute("aria-expanded") !== "true"
+            ) {
+                carte.click();
+            }
+
+            section.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        }
+    );
+
+}
+       
     /* Afficher le bandeau */
 
     conteneur.append(synthese);
