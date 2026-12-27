@@ -1,5 +1,7 @@
 import { supabase } from "./supabase-config.js?v=1";
+import { ouvrirVitresPeriode } from "./vitres.js?v=2";
 
+let retirerEcouteVitres = null;
 
 /* =========================
    MODE TEST TEMPORAIRE
@@ -122,7 +124,7 @@ async function actionSemaine(
 ) {
 
     const { data, error } = await supabase.rpc(
-        "sohome_week_action_v1",
+        "sohome_dashboard_week_v1",
         {
             p_week: date,
             p_action: action,
@@ -188,6 +190,34 @@ export async function chargerSemaine(user) {
     const lundiActuel = obtenirLundi();
 
     let enCours = false;
+let dateAffichee = lundiActuel;
+
+if (retirerEcouteVitres) {
+    retirerEcouteVitres();
+}
+
+function actualiserBandeauVitres() {
+
+    if (
+        enCours ||
+        document.getElementById("app").hidden
+    ) return;
+
+    charger(dateAffichee);
+}
+
+window.addEventListener(
+    "sohome-vitres-change",
+    actualiserBandeauVitres
+);
+
+retirerEcouteVitres = () => {
+
+    window.removeEventListener(
+        "sohome-vitres-change",
+        actualiserBandeauVitres
+    );
+};
 
 
     /* Chargement et actions */
@@ -278,160 +308,258 @@ export async function chargerSemaine(user) {
 
     function afficherProgramme(plan, message) {
 
-        conteneur.replaceChildren();
+    const date = plan.week_start;
 
-        const date = plan.week_start;
+    const programmeDejaOuvert =
+        dateAffichee === date &&
+        conteneur.querySelector(
+            ".week-program-details"
+        )?.open;
 
-        const semaineActuelle =
-            date === lundiActuel;
+    dateAffichee = date;
 
-        const testApercu =
-            MODE_TEST_APERCU &&
-            date > lundiActuel;
+    conteneur.replaceChildren();
 
-        const modifiable =
-            semaineActuelle || testApercu;
+    const semaineActuelle =
+        date === lundiActuel;
+
+    const testApercu =
+        MODE_TEST_APERCU &&
+        date > lundiActuel;
+
+    const modifiable =
+        semaineActuelle || testApercu;
 
 
-        /* Navigation entre les semaines */
+    /* BANDEAU MA SEMAINE */
 
-        const navigation = creerElement(
-            "div",
-            "week-navigation"
-        );
+    const synthese = creerElement(
+        "div",
+        "week-dashboard"
+    );
 
-        const precedent = creerBouton(
-            "‹",
-            "week-nav-button",
-            () => charger(
-                ajouterJours(date, -7)
+    const navigation = creerElement(
+        "div",
+        "week-dashboard-navigation"
+    );
+
+    const precedent = creerBouton(
+        "‹",
+        "week-dashboard-arrow",
+        () => charger(
+            ajouterJours(date, -7)
+        )
+    );
+
+    precedent.setAttribute(
+        "aria-label",
+        "Semaine précédente"
+    );
+
+    const suivant = creerBouton(
+        "›",
+        "week-dashboard-arrow",
+        () => charger(
+            ajouterJours(date, 7)
+        )
+    );
+
+    suivant.setAttribute(
+        "aria-label",
+        "Semaine suivante"
+    );
+
+    navigation.append(
+
+        precedent,
+
+        creerElement(
+            "strong",
+            "week-dashboard-title",
+            "Semaine du " +
+            formaterDate(date) +
+            " · " +
+            plan.week_type
+        ),
+
+        suivant
+
+    );
+
+    synthese.append(navigation);
+
+
+    /* Retour discret à la semaine actuelle */
+
+    if (!semaineActuelle) {
+
+        synthese.append(
+            creerBouton(
+                "Revenir à cette semaine",
+                "week-dashboard-current",
+                () => charger(lundiActuel)
             )
         );
+    }
 
-        precedent.setAttribute(
-            "aria-label",
-            "Semaine précédente"
+
+    /* Création d'une ligne du tableau de bord */
+
+    function ajouterLigne(
+        symbole,
+        texte,
+        type,
+        action,
+        zone = null
+    ) {
+
+        const ligne = creerBouton(
+            "",
+            "week-dashboard-row",
+            action
         );
 
-        const suivant = creerBouton(
-            "›",
-            "week-nav-button",
-            () => charger(
-                ajouterJours(date, 7)
-            )
-        );
+        ligne.dataset.type = type;
 
-        suivant.setAttribute(
-            "aria-label",
-            "Semaine suivante"
-        );
+        if (zone) {
+            ligne.dataset.zone = zone;
+        }
 
-        const periode = creerElement(
-            "div",
-            "week-period"
-        );
-
-        periode.append(
+        ligne.append(
 
             creerElement(
-                "strong",
-                "",
-                "Semaine du " + formaterDate(date)
+                "span",
+                "week-dashboard-symbol",
+                symbole
             ),
 
             creerElement(
                 "span",
-                "secondary-text",
-                plan.week_type
+                "week-dashboard-label",
+                texte
+            ),
+
+            creerElement(
+                "span",
+                "week-dashboard-chevron",
+                "›"
             )
 
         );
 
-        navigation.append(
-            precedent,
-            periode,
-            suivant
+        synthese.append(ligne);
+    }
+
+
+    /* Zone approfondie de la semaine */
+
+    if (plan.active) {
+
+        ajouterLigne(
+
+            "⌂",
+
+            "Zone : " +
+            NOMS_ZONES[plan.zone_key],
+
+            "zone",
+
+            () => ouvrirListeApprofondie(
+                plan.zone_key
+            ),
+
+            plan.zone_key
+
         );
-
-        conteneur.append(navigation);
-
-
-        /* Retour à la semaine actuelle */
-
-        if (!semaineActuelle) {
-
-            conteneur.append(
-                creerBouton(
-                    "Revenir à cette semaine",
-                    "week-current-button",
-                    () => charger(lundiActuel)
-                )
-            );
-        }
+    }
 
 
-        /* Message éventuel */
+    /* Vitres de la semaine */
 
-        if (message) {
+    const nomsEtages = [
+        "Rez-de-chaussée",
+        "Premier étage",
+        "Second étage"
+    ];
 
-            conteneur.append(
-                creerElement(
-                    "p",
-                    "zone-message",
-                    message
-                )
-            );
-        }
+    for (const vitres of plan.windows_due || []) {
+
+        ajouterLigne(
+
+            "▦",
+
+            "Vitres : " +
+            nomsEtages[vitres.floor] +
+            " · " +
+            vitres.done + "/" +
+            vitres.total +
+            " nettoyées",
+
+            "vitres",
+
+            () => ouvrirVitresPeriode(
+                vitres.period
+            )
+
+        );
+    }
 
 
-        /* Semaine sans programme */
+    /* Afficher le bandeau */
 
-        if (!plan.active) {
+    conteneur.append(synthese);
 
-            if (
-                plan.start_week &&
-                date < plan.start_week
-            ) {
+    if (message) {
 
-                conteneur.append(
+        conteneur.append(
+            creerElement(
+                "p",
+                "zone-message",
+                message
+            )
+        );
+    }
 
-                    creerElement(
-                        "p",
-                        "secondary-text",
-                        "Ton programme débutera le " +
-                        formaterDate(plan.start_week) +
-                        "."
-                    ),
 
-                    creerBouton(
-                        "Voir la semaine de départ",
-                        "action-button",
-                        () => charger(plan.start_week)
-                    )
+    /* Aucun programme hebdomadaire */
 
-                );
+    if (!plan.active) return;
 
-            } else {
 
-                conteneur.append(
-                    creerElement(
-                        "p",
-                        "secondary-text",
-                        "Aucun programme de ménage " +
-                        "prévu cette semaine."
-                    )
-                );
-            }
+    /* Programme détaillé dépliable */
 
-            return;
-        }
+    const detailProgramme = creerElement(
+        "details",
+        "week-program-details"
+    );
 
+    detailProgramme.open =
+        !!programmeDejaOuvert;
+
+    const programme = creerElement(
+        "div",
+        "week-program-body"
+    );
+
+    detailProgramme.append(
+
+        creerElement(
+            "summary",
+            "",
+            "Mon programme hebdomadaire"
+        ),
+
+        programme
+
+    );
+
+    conteneur.append(detailProgramme);
 
         /* Information sur les aperçus */
 
         if (testApercu) {
 
-            conteneur.append(
+            programme.append(
                 creerElement(
                     "p",
                     "week-preview-message",
@@ -442,7 +570,7 @@ export async function chargerSemaine(user) {
 
         } else if (!semaineActuelle) {
 
-            conteneur.append(
+            programme.append(
                 creerElement(
                     "p",
                     "secondary-text",
@@ -585,7 +713,7 @@ export async function chargerSemaine(user) {
             }
         }
 
-        conteneur.append(bandeau);
+        programme.append(bandeau);
 
 
         /* Programme des trois jours */
@@ -742,7 +870,7 @@ export async function chargerSemaine(user) {
             grille.append(carte);
         }
 
-        conteneur.append(grille);
+        programme.append(grille);
     }
 
 
