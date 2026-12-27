@@ -1307,3 +1307,190 @@ summary:focus-visible {
     }
 
 }
+
+/* =========================
+   TABLEAU DE BORD MA SEMAINE
+========================= */
+
+.section-week {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+}
+
+#week-content {
+    padding: 0;
+}
+
+.week-dashboard {
+    background: #80675B;
+    color: var(--papier);
+    padding: 14px 18px;
+    border-radius: 16px;
+    box-shadow: var(--ombre);
+}
+
+.week-dashboard-navigation {
+    display: grid;
+    grid-template-columns:
+        32px minmax(0, 1fr) 32px;
+    align-items: center;
+    gap: 8px;
+}
+
+.week-dashboard-title {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.week-dashboard-arrow {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    color: var(--papier);
+    font-size: 24px;
+    line-height: 1;
+}
+
+.week-dashboard-current {
+    display: block;
+    margin: 6px auto;
+    padding: 4px 8px;
+    border: none;
+    background: transparent;
+    color: var(--papier);
+    text-decoration: underline;
+    font-size: 11px;
+}
+
+
+/* Lignes de synthèse */
+
+.week-dashboard-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 0;
+    margin-top: 5px;
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.2);
+    background: transparent;
+    color: var(--papier);
+    text-align: left;
+}
+
+.week-dashboard-symbol {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: var(--beige-rose);
+    color: var(--taupe);
+    font-size: 20px;
+    line-height: 1;
+}
+
+.week-dashboard-row[data-zone="enfants"]
+.week-dashboard-symbol {
+    background: var(--enfants);
+}
+
+.week-dashboard-row[data-zone="parents"]
+.week-dashboard-symbol {
+    background: var(--parents);
+}
+
+.week-dashboard-row[data-zone="cuisine"]
+.week-dashboard-symbol {
+    background: var(--cuisine);
+}
+
+.week-dashboard-row[data-zone="buanderie"]
+.week-dashboard-symbol {
+    background: var(--buanderie);
+}
+
+.week-dashboard-row[data-type="vitres"]
+.week-dashboard-symbol {
+    background: var(--buanderie);
+}
+
+.week-dashboard-label {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.week-dashboard-chevron {
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+
+/* Programme hebdomadaire dépliable */
+
+.week-program-details {
+    background: var(--papier);
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
+    margin-top: 14px;
+    overflow: hidden;
+    box-shadow: var(--ombre);
+}
+
+.week-program-details > summary {
+    background: var(--beige-rose);
+    color: var(--taupe);
+    padding: 14px 16px;
+    font-size: 15px;
+}
+
+.week-program-details:not([open])
+> summary::after {
+    content: "+";
+}
+
+.week-program-details[open]
+> summary::after {
+    content: "−";
+}
+
+.week-program-body {
+    padding: 16px;
+}
+
+
+/* Adaptation iPhone */
+
+@media (max-width: 760px) {
+
+    .week-dashboard {
+        padding: 12px;
+        border-radius: 14px;
+    }
+
+    .week-dashboard-title {
+        font-size: 13px;
+    }
+
+    .week-dashboard-label {
+        font-size: 13px;
+    }
+
+    .week-dashboard-row {
+        gap: 8px;
+        padding: 8px 0;
+    }
+
+    .week-program-body {
+        padding: 10px;
+    }
+}
