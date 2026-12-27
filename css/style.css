@@ -1494,3 +1494,139 @@ summary:focus-visible {
         padding: 10px;
     }
 }
+
+/* =========================
+   MES DRAPS
+========================= */
+
+.bed-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.bed-card {
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
+    background: var(--papier);
+    overflow: hidden;
+    padding: 12px;
+}
+
+.bed-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--beige-rose);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.bed-symbol {
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.bed-card-title {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.bed-card-title strong {
+    font-size: 15px;
+}
+
+.bed-date-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--bordure);
+}
+
+.bed-date-row strong {
+    text-align: right;
+    font-size: 12px;
+}
+
+.bed-due {
+    display: block;
+    margin: 10px 0;
+    padding: 7px;
+    background: var(--beige);
+    border-radius: 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.bed-change-button {
+    display: block;
+    width: 100%;
+    margin: 14px 0 8px;
+    font-size: 13px;
+}
+
+.bed-secondary-button {
+    display: block;
+    margin: 6px auto;
+    border: none;
+    background: transparent;
+    color: var(--taupe);
+    font-size: 11px;
+    text-decoration: underline;
+}
+
+.bed-date-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0;
+}
+
+.bed-date-form[hidden],
+.bed-edit-form input[hidden] {
+    display: none !important;
+}
+
+.bed-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+/* Ligne Draps dans Ma semaine */
+
+.week-dashboard-row[data-type="draps"]
+.week-dashboard-symbol {
+    background: var(--beige-rose);
+    font-size: 17px;
+}
+
+
+/* Adaptation iPhone */
+
+@media (max-width: 760px) {
+
+    .bed-card {
+        padding: 10px;
+    }
+
+    .bed-date-row {
+        font-size: 12px;
+    }
+
+    .bed-date-form {
+        flex-wrap: wrap;
+    }
+
+    .bed-date-form input {
+        flex-basis: 100%;
+    }
+
+}
