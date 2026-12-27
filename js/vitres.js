@@ -5,7 +5,7 @@ import { supabase } from "./supabase-config.js?v=1";
    MODE TEST TEMPORAIRE
 ========================= */
 
-const MODE_TEST_VITRES = true;
+const MODE_TEST_VITRES = false;
 
 const ETAGES = [
     "Rez-de-chaussée",
