@@ -1,5 +1,6 @@
 import { supabase } from "./supabase-config.js?v=1";
-import { ouvrirVitresPeriode } from "./vitres.js?v=2";
+import { ouvrirVitresPeriode } from "./vitres.js?v=3";
+import { ouvrirDraps } from "./draps.js?v=1";
 
 let retirerEcouteVitres = null;
 
@@ -124,7 +125,7 @@ async function actionSemaine(
 ) {
 
     const { data, error } = await supabase.rpc(
-        "sohome_dashboard_week_v1",
+        "sohome_dashboard_week_v2",
         {
             p_week: date,
             p_action: action,
@@ -211,10 +212,20 @@ window.addEventListener(
     actualiserBandeauVitres
 );
 
+window.addEventListener(
+    "sohome-draps-change",
+    actualiserBandeauVitres
+);
+
 retirerEcouteVitres = () => {
 
     window.removeEventListener(
         "sohome-vitres-change",
+        actualiserBandeauVitres
+    );
+
+    window.removeEventListener(
+        "sohome-draps-change",
         actualiserBandeauVitres
     );
 };
@@ -504,6 +515,62 @@ retirerEcouteVitres = () => {
         );
     }
 
+   /* Draps de la semaine */
+
+const draps = plan.beds_due || [];
+
+if (draps.length > 0) {
+
+    const aChanger = draps.filter(
+        chambre => chambre.next_change
+    );
+
+    const aRenseigner = draps.filter(
+        chambre => !chambre.next_change
+    );
+
+    const informations = [];
+
+    function nomsChambres(chambres) {
+
+        return chambres
+            .map(chambre =>
+                chambre.name.replace(
+                    /^Chambre\s+/i,
+                    ""
+                )
+            )
+            .join(", ");
+    }
+
+    if (aChanger.length > 0) {
+
+        informations.push(
+            nomsChambres(aChanger)
+        );
+    }
+
+    if (aRenseigner.length > 0) {
+
+        informations.push(
+            "Dates à renseigner : " +
+            nomsChambres(aRenseigner)
+        );
+    }
+
+    ajouterLigne(
+
+        "🛏",
+
+        "Draps : " +
+        informations.join(" · "),
+
+        "draps",
+
+        () => ouvrirDraps()
+
+    );
+}
 
     /* Afficher le bandeau */
 
