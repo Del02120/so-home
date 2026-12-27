@@ -1,7 +1,8 @@
 import { supabase } from "./supabase-config.js?v=1";
 import { chargerZones } from "./zones.js?v=3";
-import { chargerSemaine } from "./semaine.js?v=3";
-import { chargerVitres } from "./vitres.js?v=2";
+import { chargerSemaine } from "./semaine.js?v=4";
+import { chargerVitres } from "./vitres.js?v=3";
+import { chargerDraps } from "./draps.js?v=1";
 
 /* =========================
    ÉLÉMENTS DE L'INTERFACE
@@ -188,11 +189,6 @@ async function ouvrirApplication(user) {
     adapterRubriques();
 
     afficherTexte(
-        "beds-content",
-        "Chambres à initialiser."
-    );
-
-    afficherTexte(
         "history-content",
         "L’historique sera disponible ici."
     );
@@ -204,7 +200,8 @@ async function ouvrirApplication(user) {
         await Promise.all([
     chargerSemaine(user),
     chargerZones(user),
-    chargerVitres(user)
+    chargerVitres(user),
+    chargerDraps(user)
 ]);
 
         appMessage.textContent =
