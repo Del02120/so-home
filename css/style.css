@@ -1630,3 +1630,27 @@ summary:focus-visible {
     }
 
 }
+
+/* =========================
+   DERNIÈRE RÉALISATION
+========================= */
+
+.task-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.task-last-date {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 400;
+    opacity: 0.75;
+    text-decoration: none;
+    line-height: 1.4;
+}
+
+.task-done .task-last-date {
+    text-decoration: none;
+}
