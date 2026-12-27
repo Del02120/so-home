@@ -65,36 +65,53 @@ export async function chargerCycle(user, zoneKey) {
         if (!cycle) continue;
 
 
-        // Lecture des tâches déjà effectuées
+        // Lecture des validations et des dernières réalisations
 
-        const { data: historique, error: historyError }
-            = await supabase
-                .from("sohome_history")
-                .select(
-                    "id,task_id,completed_on"
-                )
-                .eq("user_id", user.id)
-                .eq("zone_key", zoneKey)
-                .eq("cycle_id", cycleId)
-                .eq("event_type", "task")
-                .is("voided_at", null);
+const { data: historique, error: historyError }
+    = await supabase.rpc(
+        "sohome_task_dates_v1",
+        {
+            p_zone: zoneKey,
+            p_cycle_id: cycleId
+        }
+    );
 
-        if (historyError) throw historyError;
+if (historyError) throw historyError;
 
 
-        // Association de chaque tâche à sa validation
+// Validations du cycle actuel
 
-        const validations = new Map(
-            historique.map(entree => [
-                entree.task_id,
-                entree
-            ])
-        );
+const validations = new Map(
+    historique
+        .filter(entree => entree.validation_id)
+        .map(entree => [
+            entree.task_id,
+            {
+                id: entree.validation_id,
+                task_id: entree.task_id,
+                completed_on: entree.completed_on
+            }
+        ])
+);
 
-        return {
-            cycle,
-            validations
-        };
+
+// Dernières réalisations, tous cycles confondus
+
+const dernieresRealisations = new Map(
+    historique
+        .filter(entree => entree.last_completed_on)
+        .map(entree => [
+            entree.task_id,
+            entree.last_completed_on
+        ])
+);
+
+
+return {
+    cycle,
+    validations,
+    dernieresRealisations
+};
     }
 
     throw new Error(
