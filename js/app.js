@@ -1,6 +1,7 @@
 import { supabase } from "./supabase-config.js?v=1";
 import { chargerZones } from "./zones.js?v=3";
 import { chargerSemaine } from "./semaine.js?v=2";
+import { chargerVitres } from "./vitres.js?v=1";
 
 /* =========================
    ÉLÉMENTS DE L'INTERFACE
@@ -187,11 +188,6 @@ async function ouvrirApplication(user) {
     adapterRubriques();
 
     afficherTexte(
-        "windows-content",
-        "Vitres à initialiser."
-    );
-
-    afficherTexte(
         "beds-content",
         "Chambres à initialiser."
     );
@@ -206,9 +202,10 @@ async function ouvrirApplication(user) {
         await initialiser(user);
 
         await Promise.all([
-            chargerSemaine(user),
-            chargerZones(user)
-        ]);
+    chargerSemaine(user),
+    chargerZones(user),
+    chargerVitres(user)
+]);
 
         appMessage.textContent =
             "Connexion à Supabase réussie.";
