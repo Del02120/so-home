@@ -22,6 +22,14 @@ const MOIS = [
 
 let versionChargement = 0;
 let retirerEcoute = null;
+let ouvrirPeriodeVitres = null;
+
+export function ouvrirVitresPeriode(periode) {
+
+    if (ouvrirPeriodeVitres) {
+        ouvrirPeriodeVitres(periode);
+    }
+}
 
 
 /* =========================
@@ -218,7 +226,14 @@ export async function chargerVitres(user) {
 
         if (donnees) {
 
-            afficher(donnees, message);
+    afficher(donnees, message);
+
+    if (action !== "read") {
+
+        window.dispatchEvent(
+            new CustomEvent("sohome-vitres-change")
+        );
+    }
 
         } else {
 
@@ -1033,6 +1048,27 @@ export async function chargerVitres(user) {
         conteneur.append(formulaire);
     }
 
+   /* Ouverture depuis Ma semaine */
+
+ouvrirPeriodeVitres = periode => {
+
+    if (retirerEcoute) {
+
+        retirerEcoute();
+        retirerEcoute = null;
+    }
+
+    modeEdition = false;
+
+    rubrique.open = true;
+
+    charger(periode);
+
+    rubrique.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+};
 
     /* Chargement différé si la rubrique est fermée */
 
