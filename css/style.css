@@ -285,10 +285,6 @@ summary:focus-visible {
 }
 
 .section-upstairs summary {
-    background: var(--etage);
-}
-
-.section-history summary {
     background: var(--historique);
 }
 
