@@ -158,16 +158,14 @@ function afficherTexte(id, texte) {
 
 function adapterRubriques() {
 
-    const ordinateur = window.matchMedia(
-        "(min-width: 761px)"
-    ).matches;
+    document.querySelectorAll(
+        "details.section:not(.section-week)"
+    ).forEach(section => {
 
-    document.querySelectorAll(".section").forEach(section => {
-
-        section.open = ordinateur
-            || section.classList.contains("section-week");
+        section.open = false;
 
     });
+
 }
 
 
