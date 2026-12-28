@@ -1,0 +1,26 @@
+{
+    "id": "./",
+    "name": "So’Home – Mon carnet d’entretien",
+    "short_name": "So’Home",
+    "description": "Mon carnet personnel d’entretien de la maison",
+    "lang": "fr",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#f6efe8",
+    "theme_color": "#80675b",
+    "icons": [
+        {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}
